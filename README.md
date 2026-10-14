@@ -73,6 +73,23 @@ xác thực, môi trường Python, cache, log, backup và file tạm. Không lo
 bộ JSON. File nhớ được chương trình đặt trong thư mục người dùng Windows;
 quá trình chuẩn bị và kiểm thử này không đọc hoặc ghi file nhớ đó.
 
-Chưa khởi tạo Git hoặc kết nối GitHub. Trước khi đồng bộ, cần kiểm tra lại
-danh sách file và nội dung các file mới; tên file riêng khác với các mẫu đã
-loại trừ vẫn cần được rà soát.
+Repository đã có Git và origin GitHub Private. Trước mỗi lần đồng bộ, cần kiểm
+tra lại danh sách file và nội dung các file mới; tên file riêng khác với các
+mẫu đã loại trừ vẫn cần được rà soát.
+
+## G5.0 — Kiểm tra cập nhật thủ công
+
+`check_github_update.ps1` chỉ fetch, so sánh commit và liệt kê file thay đổi.
+Nó không cài đặt, pull, đổi nhánh hoặc khởi động lại trợ lý. Xem điều kiện an
+toàn, cách chạy và cách dừng tại [hướng dẫn G5.0](G5_SAFE_GITHUB_UPDATE.md).
+
+Kiểm thử giả lập, không truy cập GitHub hoặc thiết bị:
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\tests\test_safe_github_update.ps1
+```
+
+G5.0 FINAL bổ sung kiểm tra mỗi 6 giờ bằng Task Scheduler (chỉ fetch/log),
+`apply_approved_update.ps1` có xác nhận cuối cùng, backup SHA-256 và rollback
+mã nguồn. Xem cùng [hướng dẫn G5.0](G5_SAFE_GITHUB_UPDATE.md) để nhận và áp dụng
+commit đã review. Không tự cài đặt hoặc khởi động lại trợ lý.

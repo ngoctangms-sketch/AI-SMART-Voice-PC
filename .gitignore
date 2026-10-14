@@ -83,3 +83,4 @@ Desktop.ini
 
 # Temporary outputs from local preparation checks
 /.preparation-checks/
+/.update-state/
