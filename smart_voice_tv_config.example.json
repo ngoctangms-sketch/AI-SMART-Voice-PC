@@ -1,0 +1,36 @@
+{
+  "weather_location": null,
+  "request_timeout_seconds": 5,
+  "context_seconds": 90,
+  "followup_seconds": 25,
+  "weather_cache_seconds": 120,
+  "gold_cache_seconds": 60,
+  "news_cache_seconds": 180,
+  "knowledge_cache_seconds": 3600,
+  "request_retries": 1,
+  "weather_sources": [
+    "forecast",
+    "gfs"
+  ],
+  "gold_sources": [
+    "phuquy",
+    "pnj",
+    "vang_today"
+  ],
+  "news_sources": [
+    "vnexpress",
+    "tuoitre",
+    "google_news"
+  ],
+  "knowledge_sources": [
+    "wikipedia",
+    "google_news"
+  ],
+  "news_count": 3,
+  "paid_search_enabled": false,
+  "ai_enabled": true,
+  "tts_voice": "vi-VN-HoaiMyNeural",
+  "vad_silence_seconds": 0.6,
+  "max_utterance_seconds": 15,
+  "app_web_fallback_enabled": true
+}

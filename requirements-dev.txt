@@ -1,0 +1,3 @@
+-r requirements.txt
+# Only needed for the manual browser inspection script test_chrome.py.
+playwright==1.63.0

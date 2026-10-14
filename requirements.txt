@@ -1,0 +1,5 @@
+# Versions present in the Python environment inspected during preparation.
+numpy==2.5.3
+sounddevice==0.5.6
+SpeechRecognition==3.17.0
+edge-tts==7.2.8
