@@ -19,7 +19,7 @@ def extract_wake_command(text):
         return None
     text = text_key(text)
     # Wake word must start the utterance, apart from the established "này" prefix.
-    match = re.match(r'^(?:này\s+)?(?:m[eè]o\s+m[eè]o|m[eè]om[eè]o)(?!\w)', text)
+    match = re.match(r'^(?:này\s+)?(?:m[eèéẻẽẹ]o[\s,.-]*m[eèéẻẽẹ]o)(?!\w)', text)
     return text[match.end():].strip(' ,.!?:;') if match else None
 
 
