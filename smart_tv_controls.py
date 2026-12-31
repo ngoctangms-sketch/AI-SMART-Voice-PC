@@ -19,25 +19,28 @@ class ControlIntent:
 
 
 COMMANDS = {
-    'volume_up': ('tang am luong', 'tang am', 'to len', 'van to'),
-    'volume_down': ('giam am luong', 'giam am', 'nho lai', 'van nho'),
+    'volume_up': ('tang am luong', 'tang am', 'to len', 'van to', 'van am luong len', 'cho am luong to len'),
+    'volume_down': ('giam am luong', 'giam am', 'nho lai', 'van nho', 'van am luong xuong', 'cho am luong nho xuong'),
     'mute': ('tat tieng', 'tat am luong', 'mute'),
     'unmute': ('bat tieng', 'mo tieng', 'bo tat tieng'),
     'switch_window': ('chuyen cua so',),
-    'minimize': ('thu nho cua so',),
-    'desktop': ('hien man hinh desktop', 'hien desktop', 'man hinh chinh', 'desktop', 'mo desktop'),
+    'minimize': ('thu nho cua so', 'thu nho cua so hien tai'),
+    'maximize': ('phong to cua so', 'phong to cua so hien tai'),
+    'next_tab': ('chuyen tab tiep theo', 'tab tiep theo'),
+    'previous_tab': ('quay ve tab truoc', 'chuyen tab truoc'),
+    'desktop': ('hien man hinh desktop', 'hien desktop', 'hien thi desktop', 'man hinh chinh', 'desktop', 'mo desktop'),
     'scroll_down': ('cuon xuong', 'cuon trang xuong'),
     'scroll_up': ('cuon len', 'cuon trang len'),
-    'back': ('quay lai', 'trang truoc', 'quay lai trang truoc'),
+    'back': ('quay lai', 'trang truoc', 'quay lai trang truoc', 'quay ve trang truoc'),
     'forward': ('trang tiep theo', 'trang ke tiep'),
-    'new_tab': ('mo tab moi',),
-    'close_tab': ('dong tab nay', 'dong tab hien tai', 'dong tab', 'tat tab nay', 'dong trang web'),
+    'new_tab': ('mo tab moi', 'mo them tab moi', 'mo them mot tab moi'),
+    'close_tab': ('dong tab nay', 'dong tab hien tai', 'dong tab', 'tat tab nay', 'dong trang web', 'dong cai tab nay', 'dong tab dang xem'),
     'close_youtube': ('tat youtube', 'dong youtube', 'tat tab youtube', 'dong tab youtube', 'tat yt', 'dong yt'),
     'reload': ('tai lai trang', 'tai lai trang web', 'refresh trang'),
     'fullscreen_on': ('toan man hinh', 'phong to', 'bat toan man hinh'),
     'fullscreen_off': ('thoat toan man hinh', 'tat toan man hinh', 'thu nho'),
-    'video_pause': ('tam dung phim', 'tam dung video', 'tam dung', 'tam dung youtube', 'tam dung you tube', 'tat nhac', 'dung nhac', 'ngung nhac', 'dung phat', 'ngung phat'),
-    'video_resume': ('phat tiep', 'tiep tuc', 'tiep tuc phat', 'tiep tuc phim', 'phat tiep youtube'),
+    'video_pause': ('tam dung phim', 'tam dung video', 'tam dung video nay', 'tam dung', 'tam dung youtube', 'tam dung you tube', 'tat nhac', 'dung nhac', 'ngung nhac', 'dung phat', 'ngung phat'),
+    'video_resume': ('phat tiep', 'phat tiep video', 'tiep tuc', 'tiep tuc phat', 'tiep tuc phim', 'phat tiep youtube'),
     'seek_forward': ('tua toi 10 giay', 'tua toi muoi giay', 'tua di 10 giay', 'tua di', 'tua nhanh'),
     'seek_back': ('tua lai 10 giay', 'tua lai muoi giay', 'tua lui 10 giay', 'tua lai', 'lui lai'),
     'video_fullscreen': ('toan man hinh video', 'toan man hinh phim', 'bat toan man hinh video', 'bat toan man hinh phim'),
@@ -52,7 +55,7 @@ def parse_control_command(command):
         return None
     original = re.sub(r'\s+', ' ', command).strip().rstrip('?.!')
     q = folded(original)
-    prefix = re.match(r'^(?:hay|lam on)\s+', q)
+    prefix = re.match(r'^(?:hay|lam on|giup (?:anh|toi)|cho (?:anh|toi))\s+', q)
     if prefix:
         original, q = original[prefix.end():], q[prefix.end():]
     find = re.match(r'^tim tren trang(?:\s+tu khoa)?(?:\s+|$)', q)
@@ -63,7 +66,10 @@ def parse_control_command(command):
         return ControlIntent('find', term)
     if q in ALIASES:
         return ControlIntent(ALIASES[q])
-    suffix = re.search(r'\s+(?:di|nhe|giup anh|giup toi)$', q)
+    # A broad tab request must not fall through to legacy process/window closing.
+    if re.match(r'^(?:dong|tat)\s+(?:tat ca|toan bo|het)\s+(?:cac\s+)?tab\b',q):
+        return ControlIntent('invalid')
+    suffix = re.search(r'\s+(?:di|nhe|giup anh|giup toi|cho anh|cho toi|mot chut)$', q)
     if suffix:
         q = q[:suffix.start()]
     if q in ALIASES:
@@ -241,7 +247,7 @@ class ControlExecutor:
         if intent.action == 'unsupported_player':
             return ControlResult(False, 'Chưa có bộ điều khiển video cho dịch vụ này; anh hãy dùng nút của trình phát.')
         if intent.action == 'invalid':
-            return ControlResult(False, 'Lệnh chưa hợp lệ; hiện chỉ hỗ trợ tua từng 10 giây và từ khóa tối đa 200 ký tự.')
+            return ControlResult(False, 'Lệnh chưa đủ rõ hoặc chưa được hỗ trợ; không thực hiện thao tác.')
         with self.lock:
             key, now = (intent.action, intent.text), self.clock()
             if event is not None:
@@ -279,8 +285,9 @@ class ControlEvent:
 
 
 class ControlDispatcher:
-    def __init__(self, executor, clock=time.perf_counter):
+    def __init__(self, executor, clock=time.perf_counter, permission_guard=None):
         self.executor, self.clock = executor, clock
+        self.permission_guard=permission_guard or (lambda:True)
         self.queue = queue.Queue(maxsize=4)
         self.thread = None
         self.stopping = threading.Event()
@@ -293,6 +300,7 @@ class ControlDispatcher:
                 self.thread.start()
 
     def submit(self, intent, event):
+        if not self.permission_guard():return ControlResult(False,'Quyền điều khiển đang khóa.')
         self.start()
         try:
             self.queue.put_nowait((intent,event,self.clock()))
@@ -309,7 +317,7 @@ class ControlDispatcher:
                 continue
             started = self.clock()
             try:
-                if self.stopping.is_set():
+                if self.stopping.is_set() or not self.permission_guard():
                     continue
                 result = self.executor.execute(intent, event=event)
                 print(f'[Điều khiển/{intent.action}]: {result.reason} '

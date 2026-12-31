@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "huong_dan": "Sửa hoặc thêm câu tùy ý. mong_doi: app:<tên>, control:<hành động>, math, info:weather|gold|news, productivity:reminder|draft|local_files, kids, web:<kiểu>, conversation, wake_only, hoặc none (câu KHÔNG gọi meo meo, không được kích hoạt). Viết thêm :* để chấp nhận mọi hành động trong nhóm, ví dụ control:*. Chạy 'py ai_pc_voice_bench.py --text' để kiểm tra file này trước khi đọc bằng mic.",
+  "phrases": [
+    {"id": "yt", "nhom": "YouTube/OLM", "cau": "meo meo mở YouTube", "mong_doi": "app:youtube"},
+    {"id": "olm", "nhom": "YouTube/OLM", "cau": "meo meo mở OLM", "mong_doi": "app:olm"},
+    {"id": "yt-oi", "nhom": "YouTube/OLM", "cau": "ơi meo meo mở YouTube", "mong_doi": "app:youtube"},
+    {"id": "vtv", "nhom": "YouTube/OLM", "cau": "meo meo mở VTV Go", "mong_doi": "app:vtvgo"},
+    {"id": "zalo", "nhom": "Ứng dụng", "cau": "meo meo mở Zalo", "mong_doi": "app:zalo"},
+    {"id": "pause", "nhom": "Điều khiển", "cau": "meo meo tạm dừng YouTube", "mong_doi": "control:*"},
+    {"id": "vol", "nhom": "Điều khiển", "cau": "meo meo tăng âm lượng", "mong_doi": "control:*"},
+    {"id": "scroll", "nhom": "Điều khiển", "cau": "meo meo cuộn xuống", "mong_doi": "control:*"},
+    {"id": "math1", "nhom": "Toán", "cau": "meo meo 25 nhân 4 bằng bao nhiêu", "mong_doi": "math"},
+    {"id": "math2", "nhom": "Toán", "cau": "meo meo 120 chia 6", "mong_doi": "math"},
+    {"id": "weather", "nhom": "Thông tin", "cau": "meo meo hôm nay thời tiết thế nào", "mong_doi": "info:weather"},
+    {"id": "gold", "nhom": "Thông tin", "cau": "meo meo giá vàng hôm nay", "mong_doi": "info:gold"},
+    {"id": "news", "nhom": "Thông tin", "cau": "meo meo đọc tin tức", "mong_doi": "info:news"},
+    {"id": "remind", "nhom": "Nhắc việc", "cau": "meo meo nhắc anh 8 giờ tối uống thuốc", "mong_doi": "productivity:reminder"},
+    {"id": "note", "nhom": "Ghi chú", "cau": "meo meo ghi chú mua sữa cho con", "mong_doi": "productivity:draft"},
+    {"id": "kids", "nhom": "Kids", "cau": "meo meo đọc bảng nhân 2", "mong_doi": "kids"},
+    {"id": "wake", "nhom": "Gọi", "cau": "meo meo", "mong_doi": "wake_only"},
+    {"id": "neg1", "nhom": "Không gọi", "cau": "hôm nay trời đẹp quá", "mong_doi": "none"},
+    {"id": "neg2", "nhom": "Không gọi", "cau": "con mèo nhà mình kêu meo meo", "mong_doi": "none"},
+    {"id": "neg3", "nhom": "Không gọi", "cau": "mở YouTube xem phim đi", "mong_doi": "none"}
+  ]
+}

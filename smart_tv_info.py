@@ -33,7 +33,7 @@ WEATHER_URLS = {
     'gfs': 'https://api.open-meteo.com/v1/gfs',
 }
 DEFAULTS = {
-    'weather_location': None,
+    'weather_location': {'name': 'Thái Nguyên', 'latitude': 21.5942, 'longitude': 105.8482},
     'request_timeout_seconds': 5,
     'context_seconds': 90,
     'followup_seconds': 25,
@@ -603,14 +603,12 @@ class InfoEngine:
 
     def weather(self, query):
         location = self.config.get('weather_location')
-        if not location:
-            raise InfoError('Anh hãy cấu hình địa điểm thời tiết trước; em chưa được phép dùng vị trí thiết bị.')
         q = normalize(query)
         # Vị trí đã cấu hình và các tên thay thế rõ ràng; không tự lấy GPS/IP.
-        requested = re.search(r'(?:\sở|\stại)\s+(.+?)(?:\s+(?:hôm nay|ngày mai|chiều nay|tối nay))?$', q)
+        requested = re.search(r'(?:^|\s)(?:ở|tại)\s+(.+?)(?:\s+(?:hôm nay|ngày mai|chiều nay|tối nay))?$', q)
         if requested:
             city = requested.group(1).strip(' ?.!')
-            if city != normalize(location['name']):
+            if not location or city != normalize(location['name']):
                 params = urllib.parse.urlencode({'name': city, 'count': 1, 'language': 'vi', 'format': 'json'})
                 result = self.http.json('https://geocoding-api.open-meteo.com/v1/search?' + params).get('results', [])
                 if not result:
@@ -620,6 +618,8 @@ class InfoEngine:
                 self._conversation_location = location
         else:
             location = getattr(self, '_conversation_location', location)
+        if not location:
+            raise InfoError('Anh hãy cấu hình địa điểm thời tiết hoặc nói rõ tỉnh, thành phố; em chưa được phép dùng vị trí thiết bị.')
         params = urllib.parse.urlencode({
             'latitude': location['latitude'], 'longitude': location['longitude'],
             'current': 'temperature_2m,apparent_temperature,weather_code',

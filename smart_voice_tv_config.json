@@ -1,0 +1,8 @@
+{
+  "wake_word": "meo meo",
+  "app_web_fallback_enabled": true,
+  "paid_search_enabled": false,
+  "conversation_external_text_consent": false,
+  "conversation_external_history_consent": false,
+  "conversation_external_usage_authorized": false
+}

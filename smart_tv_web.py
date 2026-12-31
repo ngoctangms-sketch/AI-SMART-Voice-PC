@@ -25,6 +25,14 @@ SITES = {
     'google': ('Google', 'https://www.google.com', ('google', 'gu go', 'gu gol', 'google.com', 'www.google.com')),
     'youtube': ('YouTube', 'https://www.youtube.com', ('youtube', 'you tube', 'youtube.com', 'www.youtube.com')),
 }
+# Public service websites also work with 'vào', 'trang' and spoken domains.
+SITES.update({
+    'olm': ('OLM', 'https://olm.vn', ('olm', 'o l m', 'o el em', 'o eo em', 'o lo mo', 'olm.vn')),
+    'vtvgo': ('VTV Go', 'https://vtvgo.vn', ('vtvgo', 'vtv go', 'v t v go', 've te ve go', 'vtvgo.vn')),
+    'zing': ('Zing MP3', 'https://zingmp3.vn/', ('zing', 'zing mp3', 'zingmp3', 'zing mp 3', 'zing m p 3', 'zing em pi ba', 'zing em pe ba', 'nhac zing', 'zingmp3.vn', 'mp3.zing.vn')),
+    'zalo': ('Zalo Web', 'https://chat.zalo.me/', ('zalo', 'za lo', 'zalo web', 'chat.zalo.me')),
+})
+NEWS_SITE_KEYS = frozenset({'baomoi','24h','vnexpress','tuoitre','dantri','thanhnien','vietnamnet'})
 SITE_ALIASES = {alias: key for key, (_, _, aliases) in SITES.items() for alias in aliases}
 DOWNLOAD_SUFFIXES = ('.exe', '.msi', '.msix', '.bat', '.cmd', '.ps1', '.vbs', '.js', '.apk',
                      '.zip', '.rar', '.7z', '.iso', '.pdf', '.mp3', '.mp4', '.doc', '.docx', '.xlsx')
@@ -99,7 +107,7 @@ def parse_web_command(command):
         return None
     original = re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', command)).strip().rstrip('?.!')
     q = folded(original)
-    polite = re.match(r'^(?:hay|lam on)\s+', q)
+    polite = re.match(r'^(?:hay|lam on|giup (?:anh|toi)|cho (?:anh|toi)(?! xem))\s+', q)
     if polite:
         original, q = original[polite.end():], q[polite.end():]
     search = re.match(r'^(?:tim(?: kiem)?(?: tren)?|tra cuu(?: tren)?)\s+google(?:\s+ve)?(?:\s+|$)', q)
@@ -115,7 +123,7 @@ def parse_web_command(command):
     # Lệnh ứng dụng Windows chưa biết vẫn đi qua cơ chế ứng dụng cũ.
     if re.match(r'^(?:ung dung|phan mem|app)\b', target_folded):
         return None
-    suffix = re.search(r'\s+(?:di|nhe|giup anh|giup toi|cho anh|cho toi)$', folded(target))
+    suffix = re.search(r'\s+(?:di|nhe|giup anh|giup toi|cho anh|cho toi|cho anh xem|cho toi xem)$', folded(target))
     if suffix:
         target = target[:suffix.start()]
     marker = re.match(r'^(?:trang web|website|web|trang)\s+', folded(target))
@@ -142,7 +150,7 @@ def requested_news_site(command):
     if not match:
         return None
     key = SITE_ALIASES.get(spoken_domain(match.group(1)))
-    return key if key in SITES and key not in ('google', 'youtube') else None
+    return key if key in NEWS_SITE_KEYS else None
 
 
 def launch_web(intent):

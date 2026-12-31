@@ -5,7 +5,7 @@ function Test-ControlContext($context, [string]$action) {
     if (-not $context.KnownRoot -or -not $context.FocusKnown) { return 'Unknown foreground or focus; skipped.' }
     if ($context.Changed) { return 'Foreground changed; skipped.' }
     if ($context.Modal -or $context.Password) { return 'Dialog or password field; skipped.' }
-    $windows = @('volume_up','volume_down','mute','unmute','switch_window','minimize','desktop')
+    $windows = @('volume_up','volume_down','mute','unmute','switch_window','minimize','maximize','desktop')
     if ($action -in $windows) { return '' }
     if (-not $context.Browser -or -not $context.BrowserUI) { return 'Select a normal Chrome or Edge browser window first.' }
     if ($context.Editable -and (-not $context.TrustedBrowserEdit -or $action -in @('scroll_down','scroll_up'))) {
@@ -242,7 +242,7 @@ try {
         if([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() -gt $script:RequestDeadline){throw 'Control request expired; skipped.'}
     }
     $owned=$false
-    $actions = @('volume_up','volume_down','mute','unmute','switch_window','minimize','desktop','scroll_down','scroll_up','back','forward','new_tab','close_tab','close_youtube','reload','fullscreen_on','fullscreen_off','find','video_pause','video_resume','seek_forward','seek_back','video_fullscreen','video_exit_fullscreen','video_next','inspect')
+    $actions = @('volume_up','volume_down','mute','unmute','switch_window','minimize','maximize','desktop','scroll_down','scroll_up','back','forward','new_tab','next_tab','previous_tab','close_tab','close_youtube','reload','fullscreen_on','fullscreen_off','find','video_pause','video_resume','seek_forward','seek_back','video_fullscreen','video_exit_fullscreen','video_next','inspect')
     if ($request.action -notin $actions) { throw 'Unsupported action; skipped.' }
     if ($request.action -eq 'find' -and (-not $request.text -or $request.text.Length -gt 200 -or $request.text -match '[\x00-\x1f]')) { throw 'Invalid find text; skipped.' }
     $expected = [IntPtr]([long]$request.expected_hwnd)
@@ -258,12 +258,28 @@ try {
         { $_ -in @('volume_up','volume_down','mute','unmute') } { [MeoControlNative]::Audio($expected,$_); break }
         'switch_window' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x12,0x09)); break }
         'minimize' { if (-not [MeoControlNative]::ShowWindowAsync($expected,6)) { throw 'Windows could not minimize the window.' }; break }
+        'maximize' {
+            $pattern=$null
+            if(-not $ctx.Root.TryGetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern,[ref]$pattern) -or -not $pattern.Current.CanMaximize){throw 'Cannot maximize this window; skipped.'}
+            Assert-Context (Get-ControlContext $expected) $request.action
+            $pattern.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Maximized)
+            break
+        }
         'desktop' { if (-not $ctx.Desktop) { [MeoControlNative]::Chord($expected,[uint16[]]@(0x5B,0x44)) }; break }
         'scroll_down' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x22)); break }
         'scroll_up' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x21)); break }
         'back' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x12,0x25)); break }
         'forward' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x12,0x27)); break }
         'new_tab' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x11,0x54)); break }
+        { $_ -in @('next_tab','previous_tab') } {
+            if($ctx.Tabs.Count -lt 2){throw 'Last tab or unknown tab count; browser kept open.'}
+            $selected=@($ctx.Tabs | Where-Object {Is-SelectedTab $_})
+            if($selected.Count -ne 1){throw 'No unique selected tab; skipped.'}
+            Assert-Context (Get-ControlContext $expected) $request.action
+            $keys=if($_ -eq 'next_tab'){[uint16[]]@(0x11,0x09)}else{[uint16[]]@(0x11,0x10,0x09)}
+            [MeoControlNative]::Chord($expected,$keys)
+            break
+        }
         'reload' { [MeoControlNative]::Chord($expected,[uint16[]]@(0x74)); break }
         { $_ -in @('close_tab','close_youtube') } {
             if ($ctx.Tabs.Count -lt 2) { throw 'Last tab or unknown tab count; browser kept open.' }

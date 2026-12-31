@@ -45,13 +45,13 @@ class OpenIntent:
 def parse_open_app(command):
     q = normalize(command)
     match = re.fullmatch(
-        r'(?:(?:hãy|làm ơn|cho tôi|cho anh)\s+)?'
+        r'(?:(?:hãy|làm ơn|cho tôi|cho anh|giúp tôi|giúp anh)\s+)?'
         r'(?:(?:mở|bật|vào|khởi chạy|khởi động|xem)\s+)?'
         r'(?:(?:giúp tôi|giúp anh|cho tôi|cho anh)\s+)?'
         r'(?:(?:ứng dụng|app|phần mềm|trang web|website)\s+)?'
         r'(' + APP_PATTERN + r')'
         r'(?:\s+(?:trên|bằng)\s+(chrome|web|trình duyệt|máy tính|pc|windows|tv|tivi|ti vi))?'
-        r'(?:\s+(?:đi|nhé|cho tôi|cho anh|giúp tôi|giúp anh))?'
+        r'(?:\s+(?:đi|nhé|cho tôi|cho anh|giúp tôi|giúp anh|cho tôi xem|cho anh xem))?'
         r'(?:\s+để\s+(?:xem|đăng nhập|sử dụng)\b.*)?', q)
     if not match:
         return None
